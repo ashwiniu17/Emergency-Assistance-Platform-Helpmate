@@ -1,0 +1,26 @@
+:root {
+  /* Brand */
+  --navy-950: #071428; --navy-900: #0b1f3a; --navy-800: #12315c; --navy-700: #1b4580;
+  --red-700: #b42318; --red-600: #d92d20; --red-500: #f04438; --red-100: #fee4e2; --red-50: #fef3f2;
+  /* Neutrals */
+  --ink: #0f172a; --ink-2: #334155; --ink-3: #536075; --ink-4: #7b8798;
+  --line: #e2e8f0; --line-strong: #cbd5e1;
+  --surface: #ffffff; --surface-2: #f8fafc; --canvas: #f3f5f9;
+  /* Status */
+  --green-600: #067647; --green-100: #dcfae6; --green-50: #ecfdf3;
+  --amber-600: #b54708; --amber-100: #fef0c7;
+  --orange-600: #c4320a; --orange-100: #ffe6d5;
+  --blue-600: #175cd3; --blue-100: #d1e9ff;
+  --slate-100: #eef2f6;
+  /* Type */
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', system-ui, sans-serif;
+  /* Shape & depth */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 24px; --r-full: 999px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06), 0 1px 1px rgba(15, 23, 42, .04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, .08), 0 2px 4px rgba(15, 23, 42, .04);
+  --shadow-lg: 0 18px 40px rgba(15, 23, 42, .16);
+  --focus: 0 0 0 3px rgba(23, 92, 211, .35);
+  --sidebar-w: 248px; --topbar-h: 64px; --bottomnav-h: 64px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}

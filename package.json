@@ -1,5 +1,16 @@
 {
-  "dependencies": {
-    "react-geolocated": "^4.4.0"
+  "name": "helpmate",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Helpmate - Emergency Assistance Platform",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "db:migrate": "npm --prefix server run migrate",
+    "db:setup": "npm --prefix server run db:setup",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "test": "npm --prefix server test && npm --prefix client test"
   }
 }
