@@ -1,4 +1,6 @@
--- Helpmate initial schema (MySQL 8 / MariaDB 10.6+). Replaces the previous PostgreSQL tables.
+
+-- Helpmate initial schema (MySQL 8 / MariaDB 10.6+).
+-- Replaces the previous PostgreSQL tables.
 
 CREATE TABLE users (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -36,7 +38,9 @@ CREATE TABLE email_otps (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_otps_user_created (user_id, created_at),
-  CONSTRAINT fk_otps_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  CONSTRAINT fk_otps_user
+    FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE emergency_contacts (
@@ -50,7 +54,9 @@ CREATE TABLE emergency_contacts (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_contact_user_phone (user_id, phone),
-  CONSTRAINT fk_contacts_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  CONSTRAINT fk_contacts_user
+    FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE emergency_requests (
@@ -73,10 +79,16 @@ CREATE TABLE emergency_requests (
   resolved_at DATETIME NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  -- A user may have at most one open request; enforced by the database, not just app code.
+
+  -- A user may have at most one open request.
   active_user_id BIGINT UNSIGNED GENERATED ALWAYS AS (
-    CASE WHEN status IN ('pending','acknowledged','assigned','in_progress') THEN user_id ELSE NULL END
+    CASE
+      WHEN status IN ('pending','acknowledged','assigned','in_progress')
+      THEN user_id
+      ELSE NULL
+    END
   ) STORED,
+
   PRIMARY KEY (id),
   UNIQUE KEY uq_requests_public (public_id),
   UNIQUE KEY uq_requests_one_active_per_user (active_user_id),
@@ -84,10 +96,19 @@ CREATE TABLE emergency_requests (
   KEY idx_requests_user (user_id, created_at),
   KEY idx_requests_responder (assigned_responder_id, status),
   KEY idx_requests_category (category),
-  CONSTRAINT fk_requests_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  CONSTRAINT fk_requests_responder FOREIGN KEY (assigned_responder_id) REFERENCES users(id) ON DELETE SET NULL,
-  CONSTRAINT chk_requests_lat CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
-  CONSTRAINT chk_requests_lng CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180)
+CONSTRAINT fk_requests_user
+    FOREIGN KEY (user_id) REFERENCES users(id),
+
+CONSTRAINT fk_requests_responder
+    FOREIGN KEY (assigned_responder_id) REFERENCES users(id)
+    ON DELETE SET NULL,
+
+  CONSTRAINT chk_requests_lat
+    CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
+
+  CONSTRAINT chk_requests_lng
+    CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180)
+
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE request_events (
@@ -102,8 +123,15 @@ CREATE TABLE request_events (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_events_request (request_id, id),
-  CONSTRAINT fk_events_request FOREIGN KEY (request_id) REFERENCES emergency_requests(id) ON DELETE CASCADE,
-  CONSTRAINT fk_events_actor FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL
+
+  CONSTRAINT fk_events_request
+    FOREIGN KEY (request_id) REFERENCES emergency_requests(id)
+    ON DELETE CASCADE,
+
+  CONSTRAINT fk_events_actor
+    FOREIGN KEY (actor_user_id) REFERENCES users(id)
+    ON DELETE SET NULL
+
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE request_messages (
@@ -114,11 +142,20 @@ CREATE TABLE request_messages (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_messages_request (request_id, id),
-  CONSTRAINT fk_messages_request FOREIGN KEY (request_id) REFERENCES emergency_requests(id) ON DELETE CASCADE,
-  CONSTRAINT fk_messages_sender FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
+
+  CONSTRAINT fk_messages_request
+    FOREIGN KEY (request_id) REFERENCES emergency_requests(id)
+    ON DELETE CASCADE,
+
+  CONSTRAINT fk_messages_sender
+    FOREIGN KEY (sender_id) REFERENCES users(id)
+    ON DELETE CASCADE
+
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- One row per emergency contact emailed for a request. Records the REAL delivery outcome and the contact's reply.
+-- One row per emergency contact emailed for a request.
+-- Records the actual delivery outcome and contact reply.
+
 CREATE TABLE contact_notifications (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   request_id BIGINT UNSIGNED NOT NULL,
@@ -135,8 +172,15 @@ CREATE TABLE contact_notifications (
   PRIMARY KEY (id),
   UNIQUE KEY uq_cn_token (token_hash),
   KEY idx_cn_request (request_id),
-  CONSTRAINT fk_cn_request FOREIGN KEY (request_id) REFERENCES emergency_requests(id) ON DELETE CASCADE,
-  CONSTRAINT fk_cn_contact FOREIGN KEY (contact_id) REFERENCES emergency_contacts(id) ON DELETE SET NULL
+
+  CONSTRAINT fk_cn_request
+    FOREIGN KEY (request_id) REFERENCES emergency_requests(id)
+    ON DELETE CASCADE,
+
+  CONSTRAINT fk_cn_contact
+    FOREIGN KEY (contact_id) REFERENCES emergency_contacts(id)
+    ON DELETE SET NULL
+
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE notifications (
@@ -150,6 +194,13 @@ CREATE TABLE notifications (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_notif_user (user_id, read_at, id),
-  CONSTRAINT fk_notif_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  CONSTRAINT fk_notif_request FOREIGN KEY (request_id) REFERENCES emergency_requests(id) ON DELETE CASCADE
+
+  CONSTRAINT fk_notif_user
+    FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE,
+
+  CONSTRAINT fk_notif_request
+    FOREIGN KEY (request_id) REFERENCES emergency_requests(id)
+    ON DELETE CASCADE
+
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
